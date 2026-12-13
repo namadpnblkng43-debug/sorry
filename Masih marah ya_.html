@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Masih marah ya?</title>
+<meta name="claude:search" content="Halaman permintaan maaf bergaya menu game berwarna pink. Layar pertama bertanya 'Masih marah ya?' dengan tiga pilihan, lalu layar bergeser ke atas menuju jawaban dan pertanyaan 'Will you forgive me?' dengan tombol Yes yang makin besar saat No ditekan. Mirip kartu maaf lucu atau mini game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#f8ecee;--bg2:#f8ecee;--ink:#46303a;--card:#fffaf8;--btn:#fffaf8;--edge:#dcc6cb;--hot:#b0657a;--hotInk:#ffffff;--soft:#8c6e78;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#241a1e;--bg2:#241a1e;--ink:#f1e4e8;--card:#2f2328;--btn:#2f2328;--edge:#5a4650;--hot:#d38ea0;--hotInk:#2a1a20;--soft:#c4a9b2}}
+:root[data-theme="dark"]{--bg1:#241a1e;--bg2:#241a1e;--ink:#f1e4e8;--card:#2f2328;--btn:#2f2328;--edge:#5a4650;--hot:#d38ea0;--hotInk:#2a1a20;--soft:#c4a9b2}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;overflow:hidden;font-family:"Fredoka",ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-tap-highlight-color:transparent}
+.bg{display:none}
+.bg b{position:absolute;bottom:-40px;color:var(--hot);opacity:.0;animation:float var(--d) linear infinite;animation-delay:var(--dl);font-weight:400}
+@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.35}100%{transform:translateY(-110vh) rotate(var(--r));opacity:0}}
+.screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center;
+  transform:translateY(100%);transition:transform .9s cubic-bezier(.65,0,.25,1);overflow:auto}
+.screen.active{transform:none}
+.screen.past{transform:translateY(-100%)}
+h1{margin:0 0 10px;font-size:clamp(3rem,15vw,6rem);line-height:.98;font-weight:600;letter-spacing:-.01em;
+  max-width:12ch}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1deg)}}
+.sub{margin:22px 0 28px;color:var(--soft);font-size:1.05rem}
+.menu{display:flex;flex-direction:column;gap:14px;width:min(22rem,100%)}
+.opt{position:relative;appearance:none;font:inherit;font-weight:600;font-size:1.35rem;color:var(--ink);background:var(--btn);border:1.5px solid var(--edge);border-radius:14px;
+  padding:14px 20px 14px 44px;cursor:pointer;text-align:left;transition:background .25s,color .25s}
+.opt::before{content:"\25B6";position:absolute;left:18px;top:50%;transform:translateY(-50%) scale(0);color:var(--hot);font-size:1rem;transition:transform .2s}
+.opt:hover,.opt:focus-visible{background:var(--hot);color:var(--hotInk);outline:none}
+.opt:hover::before,.opt:focus-visible::before{transform:translateY(-50%) scale(1);color:var(--hotInk)}
+.opt:active{opacity:.85}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:26px 24px;width:min(30rem,100%)}
+.panel p{margin:0;font-size:clamp(1.1rem,4.2vw,1.35rem);line-height:1.5;font-weight:500}
+.q{margin:30px 0 18px;font-size:clamp(1.8rem,8vw,2.6rem);font-weight:600}
+.ans{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;min-height:9rem}
+.yes,.no{appearance:none;font:inherit;font-weight:600;cursor:pointer;border:1.5px solid var(--edge);transition:all .6s ease}
+.yes{background:var(--hot);border-color:var(--hot);color:var(--hotInk);border-radius:.55em;padding:.45em 1.3em;font-size:1.3rem;max-width:100%;line-height:1.15}
+.yes:hover{opacity:.92}
+.yes:active{opacity:.8}
+.no{background:var(--btn);color:var(--ink);border-radius:.6em;padding:.4em 1.1em;font-size:1.2rem;min-width:2.2rem;min-height:1.6rem}
+.yes:focus-visible,.no:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.gone{opacity:0;pointer-events:none;height:0;padding:0;margin:0;border:0}
+.soft{margin-top:12px;color:var(--soft);font-weight:500;font-size:1.05rem;max-width:22rem;min-height:3.2em;opacity:0;transition:opacity .8s}
+.soft.show{opacity:1}
+.burst{position:fixed;z-index:5;pointer-events:none;color:var(--hot);animation:pop 1.6s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes pop{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r));opacity:0}}
+#s-letter{touch-action:none}
+.hide{opacity:0}
+.env{position:relative;width:min(19rem,82vw);aspect-ratio:3/2;cursor:pointer;margin-top:8px;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .9s;animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{50%{transform:translateY(-9px) rotate(-1.2deg)}}
+.env.open{animation:none}
+.env.leave{transform:translateY(45vh) scale(.88);opacity:0;pointer-events:none}
+.env:focus-visible{outline:3px solid var(--ink);outline-offset:8px;border-radius:12px}
+.e-back,.e-front,.e-flap,.e-paper{position:absolute}
+.e-back{inset:0;background:#d8a7b3;border-radius:8px;box-shadow:0 14px 30px rgba(70,48,58,.16)}
+.e-paper{left:7%;right:7%;top:7%;bottom:7%;z-index:2;background-color:#fffaf0;border-radius:6px;background-image:repeating-linear-gradient(transparent 0 15px,#f2d6e2 15px 16px);transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
+.env.out .e-paper{transform:translateY(-62%)}
+.e-front{inset:0;z-index:3;background:#e8c0c9;border-radius:8px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.e-flap{left:0;right:0;top:0;height:56%;z-index:4;background:#dcaab6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:perspective(900px) rotateX(0);transition:transform .9s cubic-bezier(.6,0,.3,1),z-index 0s .45s}
+.env.open .e-flap{transform:perspective(900px) rotateX(180deg);z-index:1}
+.seal{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-size:2rem;color:#fff;transition:opacity .25s}
+.env.open .seal{opacity:0}
+.swipe{margin-top:40px;font-weight:600;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .6s}
+.swipe i{width:14px;height:14px;border-top:3px solid var(--hot);border-left:3px solid var(--hot);transform:rotate(45deg);animation:up 1.5s ease-in-out infinite}
+@keyframes up{0%{transform:translateY(10px) rotate(45deg);opacity:0}50%{opacity:1}100%{transform:translateY(-8px) rotate(45deg);opacity:0}}
+.letter{position:fixed;left:50%;top:50%;z-index:6;width:min(32rem,92vw);max-height:80vh;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background-color:#fffaf0;color:#46303a;text-align:left;border-radius:6px 6px 14px 14px;padding:32px 26px;
+  background-image:repeating-linear-gradient(transparent 0 31px,#f2d6e2 31px 32px);background-attachment:local;box-shadow:0 20px 50px rgba(70,48,58,.2);
+  font-family:"Caveat","Segoe Script",cursive;font-size:clamp(1.4rem,5.2vw,1.65rem);line-height:32px;opacity:0;pointer-events:none;transform:translate(-50%,-25%) scale(.5);transform-origin:50% 100%;
+  transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .9s}
+.letter.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.letter p{margin:0 0 32px;opacity:0;transform:translateY(8px);transition:opacity 1.1s,transform 1.1s}
+.letter.show p{opacity:1;transform:none;transition-delay:calc(var(--i)*.4s + 1.1s)}
+.letter p:last-child{margin-bottom:0}
+.letter .to{font-weight:600;font-size:1.12em}
+@media (prefers-reduced-motion:reduce){.screen{transition-duration:.01s}h1,.bg b,.env,.swipe i{animation:none}.bg{display:none}.yes,.no,.soft,.env,.e-paper,.e-flap,.letter,.letter p{transition-duration:.01s;transition-delay:0s}.burst{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<section class="screen active" id="s-menu">
+  <h1>Masih marah ya?</h1>
+  <p class="sub">Pilih salah satu dulu ya, sayangku</p>
+  <div class="menu">
+    <button class="opt" data-go="masih">Masih</button>
+    <button class="opt" data-go="engga">Engga</button>
+    <button class="opt" data-go="hmm">Menurutmu?</button>
+  </div>
+</section>
+
+<section class="screen" id="s-masih"></section>
+<section class="screen" id="s-engga"></section>
+<section class="screen" id="s-hmm"></section>
+
+<section class="screen" id="s-letter">
+  <h2 class="q" id="lt" style="margin-top:0;transition:opacity .6s">Ada surat buat kamu</h2>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Buka surat">
+    <div class="e-back"></div>
+    <div class="e-paper"></div>
+    <div class="e-front"></div>
+    <div class="e-flap"><span class="seal">♥</span></div>
+  </div>
+  <div class="swipe" id="swipe"><i></i><span>Swipe ke atas untuk membuka</span></div>
+  <article class="letter" id="letter" aria-label="Surat">
+    <p class="to" style="--i:0">Untuk kamu, sayangku,</p>
+    <p style="--i:1">Pertama tama, makasih. Makasih udah mau buka halaman ini sampai sejauh ini, dan makasih udah mau ngasih aku kesempatan buat ngomong. Itu berarti banget buat aku.</p>
+    <p style="--i:2">Soal kemarin, aku minta maaf, dari hati yang paling dalam. Aku lagi kebanyakan pikiran sampai ga mikirin perasaanmu. Padahal kamu baru aja ngelewatin hari yang panjang dan capek, dan mungkin kamu cuma pengen cerita dan didengerin. Aku malah kebawa pikiranku sendiri dan gagal ngertiin kamu. Aku tau itu bikin kamu ngerasa sendirian, dan aku nyesel banget.</p>
+    <p style="--i:3">Aku ga mau nyari alasan. Pikiran yang penuh itu urusanku, bukan tanggung jawabmu buat nanggung. Yang harusnya aku lakuin cuma satu, hadir buat kamu, dan itu yang mau aku perbaiki.</p>
+    <p style="--i:4">Makasih juga udah sabar banget sama aku, sama sifatku yang kadang masih suka kebawa pikiran sendiri, sama kita yang sama sama kepala batu. Aku ga mau nganggep kesabaran kamu itu hal yang biasa, karena buat aku itu berharga banget.</p>
+    <p style="--i:5">Aku janji mulai sekarang aku bakal treat kamu dengan lebih baik. Kalau pikiranku lagi penuh, aku bakal jujur sama kamu, bukan diem atau ngilang. Kalau kamu pengen cerita, aku dengerin sepenuh hati, tanpa ngebela diri, tanpa nyela, tanpa buru buru. Hal hal kecil yang lucu, yang aneh, yang bikin kesel, semuanya penting buat aku. Dan kalau kamu lagi butuh waktu sendiri, aku bakal ngerti dan nunggu dengan sabar.</p>
+    <p style="--i:6">Kamu ga perlu kuat terus di depan aku. Kamu boleh capek, boleh kesel, boleh ngomong apapun yang kamu rasain. Aku mau jadi tempat yang nyaman buat kamu pulang, bukan tempat yang nambah beban.</p>
+    <p style="--i:7">Sekali lagi, maaf ya sayangku, dan makasih udah mau maafin aku. Aku sayang kamu seGEDEEE itu 🤍</p>
+  </article>
+</section>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var texts={
+    masih:"Masih ya? Wajar banget, dan kamu boleh kok ngerasain itu. Aku ga minta kamu langsung berhenti kesel cuma karena aku bikin halaman ini. Aku yang salah, karena kemarin aku ga hadir buat kamu pas kamu butuh didengerin. Jadi kalau kamu masih kesel, gapapa, aku terima, dan aku tetep mau jelasin semuanya dengan bener.",
+    engga:"Beneran engga? Makasih ya sayangku, aku lega banget dengernya. Tapi aku tetep mau minta maaf dengan bener, karena kemarin aku kebawa pikiranku sendiri sampai lupa sama perasaanmu. Kamu udah capek seharian, dan harusnya aku jadi tempat kamu istirahat, bukan malah nambah kecewa di akhir harimu.",
+    hmm:"Hmm, kamu balikin pertanyaannya ke aku ya. Mungkin masih sedikit, mungkin udah mulai reda, mungkin kamu sendiri juga belum tau, dan semua itu valid kok. Apapun jawabannya, aku pengen tau dan aku mau dengerin dengan sepenuh hati, tanpa ngebela diri. Dan aku mau minta maaf, karena kemarin aku ga ada buat kamu."
+  };
+  var yesTxt=["Yes","please?","SUPER PLEASE?","PLEASEPLEASE"],yesSize=[1.3,1.7,2.05,2.4],noSize=[1.2,.9,.65,.45];
+
+  /* floating hearts */
+  var bg=document.getElementById('bg');
+  for(var i=0;i<16;i++){
+    var b=document.createElement('b');b.textContent='\u2665';
+    b.style.left=(Math.random()*100)+'%';b.style.fontSize=(14+Math.random()*30)+'px';
+    b.style.setProperty('--d',(9+Math.random()*9)+'s');b.style.setProperty('--dl',(-Math.random()*14)+'s');
+    b.style.setProperty('--r',(Math.random()*80-40)+'deg');bg.appendChild(b);
+  }
+
+  var current=document.getElementById('s-menu');
+  function go(id){
+    var next=document.getElementById('s-'+id);
+    current.classList.remove('active');current.classList.add('past');
+    next.classList.add('active');current=next;
+    var f=next.querySelector('button');if(f)setTimeout(function(){f.focus({preventScroll:true})},950);
+  }
+
+  function build(key){
+    var s=document.getElementById('s-'+key),n=0;
+    s.innerHTML='<div class="panel"><p>'+texts[key]+'</p></div>'+
+      '<h2 class="q">Will you forgive me?</h2>'+
+      '<div class="ans"><button class="yes">Yes</button><button class="no">No</button></div>'+
+      '<p class="soft"></p>';
+    var yes=s.querySelector('.yes'),no=s.querySelector('.no'),soft=s.querySelector('.soft');
+    yes.addEventListener('click',function(e){confetti(e.clientX,e.clientY);setTimeout(function(){go('letter')},reduce?100:700)});
+    no.addEventListener('click',function(){
+      n++;
+      if(n<=3){
+        yes.textContent=yesTxt[n];yes.style.fontSize=yesSize[n]+'rem';no.style.fontSize=noSize[n]+'rem';
+      }else{
+        yes.classList.add('gone');no.classList.add('gone');
+        soft.textContent="Gapapa kok, aku ngerti. Ambil waktu sebanyak yang kamu butuh. Aku tetep disini, nunggu dengan sabar.";
+        soft.classList.add('show');
+      }
+    });
+  }
+  ['masih','engga','hmm'].forEach(build);
+
+  document.querySelectorAll('.opt').forEach(function(o){o.addEventListener('click',function(){go(o.dataset.go)})});
+
+  var env=document.getElementById('env'),swipe=document.getElementById('swipe'),lt=document.getElementById('lt'),letter=document.getElementById('letter'),sl=document.getElementById('s-letter'),opened=false,y0=null;
+  function openLetter(){
+    if(opened||current!==sl)return;opened=true;
+    swipe.classList.add('hide');lt.classList.add('hide');env.classList.add('open');
+    setTimeout(function(){env.classList.add('out')},reduce?0:900);
+    setTimeout(function(){env.classList.add('leave');letter.classList.add('show')},reduce?50:2100);
+  }
+  env.addEventListener('click',openLetter);
+  env.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowUp'){e.preventDefault();openLetter()}});
+  sl.addEventListener('pointerdown',function(e){y0=e.clientY});
+  sl.addEventListener('pointerup',function(e){if(y0!==null&&y0-e.clientY>40)openLetter();y0=null});
+  sl.addEventListener('wheel',function(e){if(e.deltaY>10)openLetter()},{passive:true});
+
+  function confetti(cx,cy){
+    for(var i=0;i<36;i++){
+      var h=document.createElement('div'),a=Math.random()*6.283,r=90+Math.random()*220;
+      h.className='burst';h.textContent=Math.random()>.3?'\u2665':'\u2726';
+      h.style.left=cx+'px';h.style.top=cy+'px';h.style.fontSize=(14+Math.random()*22)+'px';
+      h.style.setProperty('--x',Math.cos(a)*r+'px');h.style.setProperty('--y',Math.sin(a)*r-60+'px');
+      h.style.setProperty('--r',(Math.random()*240-120)+'deg');
+      document.body.appendChild(h);setTimeout(function(el){return function(){el.remove()}}(h),1800);
+    }
+  }
+})();
+</script>
+</body>
+</html>
